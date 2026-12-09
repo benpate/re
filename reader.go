@@ -45,10 +45,14 @@ func NewReaderFromBytes(buffer []byte) *Reader {
 	return &Reader{buffer: buffer}
 }
 
-// Read implements the io.Reader interface. It copies the next unread bytes into
-// p, advancing the cursor. When the content is exhausted it returns 0, io.EOF
-// and rewinds the cursor, so the Reader can be read again from the start.
+// Read implements io.Reader. It copies the next unread bytes into p, and at the end of the
+// content it returns 0, io.EOF and rewinds. A nil Reader reads as empty.
 func (r *Reader) Read(p []byte) (int, error) {
+
+	// RULE: A nil Reader has no content, so it reads as an empty one
+	if r == nil {
+		return 0, io.EOF
+	}
 
 	// RULE: At end of content, signal EOF and rewind for the next read cycle.
 	// The rewind is what makes this Reader re-readable.
@@ -68,6 +72,12 @@ func (r *Reader) Read(p []byte) (int, error) {
 // Reset rewinds the cursor to the start of the content, so the next Read returns
 // the content from the beginning.
 func (r *Reader) Reset() {
+
+	// RULE: A nil Reader has no cursor to rewind
+	if r == nil {
+		return
+	}
+
 	r.pos = 0
 }
 
@@ -81,11 +91,23 @@ func (r *Reader) Close() error {
 
 // Bytes returns the Reader's full contents, independent of the read cursor.
 func (r *Reader) Bytes() []byte {
+
+	// RULE: A nil Reader has no content
+	if r == nil {
+		return nil
+	}
+
 	return r.buffer
 }
 
 // String returns the Reader's full contents as a string, independent of the
 // read cursor.
 func (r *Reader) String() string {
+
+	// RULE: A nil Reader has no content
+	if r == nil {
+		return ""
+	}
+
 	return string(r.buffer)
 }

@@ -123,3 +123,27 @@ func TestReader_Reset(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "Hello World", string(got), "Reset must rewind to the start")
 }
+
+// TestReader_NilReceiver confirms a nil Reader behaves as an empty one, and never panics
+func TestReader_NilReceiver(t *testing.T) {
+
+	var reader *Reader
+
+	require.NotPanics(t, func() {
+
+		// Read reports the end of the content at once
+		n, err := reader.Read(make([]byte, 8))
+		require.Equal(t, 0, n)
+		require.ErrorIs(t, err, io.EOF)
+
+		// io.ReadAll treats that as an empty, successful read
+		all, err := io.ReadAll(reader)
+		require.NoError(t, err)
+		require.Empty(t, all)
+
+		reader.Reset()
+		require.Nil(t, reader.Bytes())
+		require.Empty(t, reader.String())
+		require.NoError(t, reader.Close())
+	})
+}
