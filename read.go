@@ -35,7 +35,7 @@ func ReadRequestBody(request *http.Request, maxBytes int64) ([]byte, error) {
 	originalBytes, err := io.ReadAll(http.MaxBytesReader(nil, request.Body, maxBytes))
 
 	if err != nil {
-		return []byte{}, derp.Wrap(err, location, "Unable to read request body (or body exceeds maximum size)", maxBytes, derp.WithInternalError())
+		return []byte{}, derp.Wrap(err, location, "Unable to read request body (or body exceeds maximum size)", maxBytes, derp.WithInternal())
 	}
 
 	// Put back a reader that the next layer can drain all over again.
@@ -72,7 +72,7 @@ func ReadResponseBody(response *http.Response, maxBytes int64) ([]byte, error) {
 	originalBytes, err := io.ReadAll(http.MaxBytesReader(nil, response.Body, maxBytes))
 
 	if err != nil {
-		return []byte{}, derp.Wrap(err, location, "Unable to read response body (or body exceeds maximum size)", maxBytes, derp.WithInternalError())
+		return []byte{}, derp.Wrap(err, location, "Unable to read response body (or body exceeds maximum size)", maxBytes, derp.WithInternal())
 	}
 
 	// Put back a reader that the next layer can drain all over again.

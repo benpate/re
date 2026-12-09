@@ -33,7 +33,7 @@ func NewReader(input io.Reader) (*Reader, error) {
 	buffer, err := io.ReadAll(input)
 
 	if err != nil {
-		return &Reader{}, derp.Wrap(err, location, "Unable to read input", derp.WithInternalError())
+		return &Reader{}, derp.Wrap(err, location, "Unable to read input", derp.WithInternal())
 	}
 
 	return &Reader{buffer: buffer}, nil
